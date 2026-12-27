@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>بصمة مالي | كشف حساب مشترك</title>
+<style>
+  :root {
+    --bg: #020a1f;
+    --card: rgba(8, 30, 74, 0.92);
+    --border: rgba(0, 210, 255, 0.42);
+    --accent: #00b8ff;
+    --accent2: #00e5ff;
+    --green: #10e69a;
+    --red: #ff4d6d;
+    --amber: #ffb703;
+    --text: #eef6ff;
+    --muted: #8cb2dc;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; min-height: 100%;
+    background:
+      radial-gradient(circle at 50% 0%, rgba(0, 184, 255, 0.28), transparent 45%),
+      radial-gradient(circle at 85% 90%, rgba(0, 110, 255, 0.2), transparent 45%),
+      var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', 'Cairo', Tahoma, system-ui, sans-serif;
+    line-height: 1.45;
+  }
+  .wrap {
+    max-width: 440px;
+    margin: 0 auto;
+    padding: 18px 14px 36px;
+  }
+  .header {
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(0, 200, 255, 0.14);
+    border: 1px solid var(--border);
+    color: var(--accent2);
+    font-size: 0.72rem;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 900;
+    background: linear-gradient(90deg, #fff, var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .sub {
+    margin: 4px 0 0;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .card {
+    background: linear-gradient(145deg, rgba(9, 36, 86, 0.92), rgba(4, 16, 44, 0.96));
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 15px;
+    margin-bottom: 12px;
+    box-shadow: 0 0 22px rgba(0, 174, 255, 0.18), 0 8px 22px rgba(0,0,0,0.42);
+  }
+  .input, .btn {
+    width: 100%;
+    font-family: inherit;
+    border-radius: 12px;
+    font-size: 0.92rem;
+  }
+  .input {
+    padding: 11px 13px;
+    background: rgba(3, 13, 34, 0.92);
+    border: 1px solid rgba(0, 190, 255, 0.36);
+    color: #fff;
+    outline: none;
+  }
+  .input:focus { border-color: var(--accent2); }
+  label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #b8d8f8;
+    margin-bottom: 5px;
+  }
+  .fg { margin-bottom: 10px; }
+  .btn {
+    border: none;
+    padding: 11px 14px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.12s ease, opacity 0.2s ease;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary {
+    background: linear-gradient(135deg, #0077ff, #00e5ff);
+    color: #021126;
+    box-shadow: 0 0 18px rgba(0, 210, 255, 0.38);
+  }
+  .btn-ghost {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border);
+    color: var(--accent2);
+  }
+  .type-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .type-btn {
+    padding: 10px 6px;
+    border-radius: 11px;
+    border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.04);
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .type-btn.active-pay {
+    border: 1.5px solid var(--green);
+    background: rgba(16, 230, 154, 0.16);
+    color: var(--green);
+  }
+  .type-btn.active-take {
+    border: 1.5px solid var(--red);
+    background: rgba(255, 77, 109, 0.16);
+    color: var(--red);
+  }
+  .bal-val {
+    font-size: 1.75rem;
+    font-weight: 900;
+    margin: 4px 0;
+  }
+  .list-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 11px;
+    border-radius: 12px;
+    background: rgba(4, 16, 42, 0.72);
+    border: 1px solid rgba(0, 190, 255, 0.18);
+    margin-bottom: 7px;
+  }
+  .status-pill {
+    font-size: 0.65rem;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    margin-right: 4px;
+  }
+  .st-pending { background: rgba(255,183,3,0.16); color: var(--amber); border: 1px solid rgba(255,183,3,0.4); }
+  .st-approved { background: rgba(16,230,154,0.14); color: var(--green); border: 1px solid rgba(16,230,154,0.4); }
+  .st-rejected { background: rgba(255,77,109,0.14); color: var(--red); border: 1px solid rgba(255,77,109,0.4); }
+  .hidden { display: none !important; }
+  .msg {
+    font-size: 0.78rem;
+    text-align: center;
+    padding: 8px 10px;
+    border-radius: 10px;
+    margin-top: 8px;
+  }
+  .msg.err { background: rgba(255,77,109,0.16); color: #ff9eb0; border: 1px solid rgba(255,77,109,0.4); }
+  .msg.ok { background: rgba(16,230,154,0.14); color: #8af7cc; border: 1px solid rgba(16,230,154,0.4); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div class="badge">● بصمة مالي • متابعة الحساب المشترك</div>
+    <h1>كشف حسابك</h1>
+    <p class="sub">اعرض رصيدك وسجّل دفعتك مباشرة للموافقة</p>
+  </div>
+
+  <!-- Step 1: Enter Share Code -->
+  <div class="card" id="loginCard">
+    <form id="codeForm">
+      <div class="fg">
+        <label>أدخل كود الربط (مثال: BM-8VUDKC)</label>
+        <input class="input" id="codeInput" dir="ltr" style="text-align:center;font-weight:800;letter-spacing:1.2px;" placeholder="BM-XXXXXX" required />
+      </div>
+      <button class="btn btn-primary" type="submit">فتح كشف الحساب</button>
+    </form>
+    <div class="msg err hidden" id="loginErr"></div>
+  </div>
+
+  <!-- Step 2: Account View -->
+  <div id="accountView" class="hidden">
+    <div class="card" style="text-align:center;">
+      <div style="font-size:0.8rem;color:var(--muted);" id="personNameLbl">—</div>
+      <div class="bal-val" id="personBalVal">0.00 ج.م.</div>
+      <div style="font-size:0.78rem;font-weight:800;" id="personBalStatus">—</div>
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button class="btn btn-ghost" type="button" id="refreshBtn" style="flex:1;padding:8px;">تحديث ↻</button>
+        <button class="btn btn-ghost" type="button" id="logoutBtn" style="flex:1;padding:8px;">تغيير الكود</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:800;font-size:0.9rem;margin-bottom:9px;">تسجيل دفعة جديدة (تصل للموافقة تلقائياً)</div>
+      <form id="payForm">
+        <div class="fg">
+          <label>نوع الدفعة</label>
+          <input type="hidden" id="payType" value="receive" />
+          <div class="type-grid">
+            <button type="button" class="type-btn active-pay" id="btnTypePay">دفعتلك فلوس</button>
+            <button type="button" class="type-btn" id="btnTypeTake">أخدت منك فلوس</button>
+          </div>
+        </div>
+        <div class="fg">
+          <label>المبلغ (ج.م.)</label>
+          <input class="input" id="payAmount" type="number" step="0.01" min="0.01" required placeholder="0.00" />
+        </div>
+        <div class="fg">
+          <label>ملاحظة (اختياري)</label>
+          <input class="input" id="payNote" type="text" placeholder="مثال: تحويل فودافون كاش / كاش" />
+        </div>
+        <button class="btn btn-primary" type="submit">إرسال للموافقة ✓</button>
+      </form>
+      <div class="msg ok hidden" id="payOk"></div>
+      <div class="msg err hidden" id="payErr"></div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:800;font-size:0.9rem;margin-bottom:8px;">سجل الحركات</div>
+      <div id="histList"><div style="font-size:0.78rem;color:var(--muted);text-align:center;">لا توجد حركات بعد.</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const SUPA_URL = 'https://iqmmmasaytbyiioyjfvh.supabase.co';
+  const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlxbW1tYXNheXRieWlpb3lqZnZoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzOTA5MzYsImV4cCI6MjExMzk2NjkzNn0.RPv58N3hZeCWgVRm_ui8huHQVbixuEtWtu-9AlacyRg';
+
+  let currentPerson = null;
+
+  function headers(extra) {
+    return Object.assign({
+      'apikey': SUPA_KEY,
+      'Authorization': 'Bearer ' + SUPA_KEY,
+      'Content-Type': 'application/json'
+    }, extra || {});
+  }
+
+  function fmt(p) {
+    return ((Number(p) || 0) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function todayISO() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function showMsg(id, txt) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (!txt) { el.classList.add('hidden'); return; }
+    el.textContent = txt;
+    el.classList.remove('hidden');
+  }
+
+  async function loadByCode(code) {
+    const clean = String(code || '').trim().toUpperCase();
+    showMsg('loginErr', '');
+    if (!clean) return;
+    try {
+      const pRes = await fetch(SUPA_URL + '/rest/v1/debt_people?share_code=eq.' + encodeURIComponent(clean) + '&select=*', { headers: headers() });
+      if (!pRes.ok) {
+        showMsg('loginErr', 'خطأ في الاتصال (' + pRes.status + ') — تأكد من إعدادات Supabase وصلاحيات الجداول.');
+        return;
+      }
+      const rows = await pRes.json();
+      if (!rows || !rows.length) {
+        showMsg('loginErr', 'الكود غير موجود — تأكد من كتابته صح (مثال: BM-XXXXXX).');
+        return;
+      }
+      currentPerson = rows[0];
+      try { localStorage.setItem('basma_share_code', clean); } catch (e) {}
+      document.getElementById('loginCard').classList.add('hidden');
+      document.getElementById('accountView').classList.remove('hidden');
+      await refreshAccount();
+    } catch (err) {
+      showMsg('loginErr', 'تعذر الاتصال بالإنترنت حالياً.');
+    }
+  }
+
+  async function refreshAccount() {
+    if (!currentPerson) return;
+    document.getElementById('personNameLbl').textContent = 'حساب: ' + currentPerson.name;
+    try {
+      const eRes = await fetch(SUPA_URL + '/rest/v1/debt_entries?person_id=eq.' + encodeURIComponent(currentPerson.id) + '&select=*&order=created_at.desc', { headers: headers() });
+      const entries = eRes.ok ? await eRes.json() : [];
+
+      // From the owner's side: lend/pay => +, borrow/receive => -
+      // So from the OTHER person's perspective:
+      // owner net > 0 means "عليك" (you owe owner)
+      // owner net < 0 means "ليك" (owner owes you)
+      let ownerNet = 0;
+      (entries || []).forEach(e => {
+        if (e.status !== 'approved') return;
+        const a = Number(e.amount_piasters) || 0;
+        if (e.type === 'lend' || e.type === 'pay') ownerNet += a;
+        else ownerNet -= a;
+      });
+
+      const bv = document.getElementById('personBalVal');
+      const bs = document.getElementById('personBalStatus');
+      bv.textContent = fmt(Math.abs(ownerNet)) + ' ج.م.';
+      if (ownerNet > 0) {
+        bv.style.color = 'var(--red)';
+        bs.style.color = 'var(--red)';
+        bs.textContent = 'المتبقي عليك';
+      } else if (ownerNet < 0) {
+        bv.style.color = 'var(--green)';
+        bs.style.color = 'var(--green)';
+        bs.textContent = 'المتبقي ليك';
+      } else {
+        bv.style.color = 'var(--accent2)';
+        bs.style.color = 'var(--accent2)';
+        bs.textContent = 'الحساب خالص ✓';
+      }
+
+      const hl = document.getElementById('histList');
+      if (!entries || !entries.length) {
+        hl.innerHTML = '<div style="font-size:0.78rem;color:var(--muted);text-align:center;padding:8px 0;">لا توجد حركات بعد.</div>';
+      } else {
+        hl.innerHTML = entries.map(e => {
+          const lbl = (e.type === 'lend' || e.type === 'pay') ? 'دفعة عليك / استلمت' : 'دفعة سددتها';
+          const stClass = e.status === 'pending' ? 'st-pending' : e.status === 'rejected' ? 'st-rejected' : 'st-approved';
+          const stText = e.status === 'pending' ? 'معلق' : e.status === 'rejected' ? 'مرفوض' : 'مؤكد';
+          return '<div class="list-item"><div><div style="font-size:0.8rem;font-weight:700;">' + esc(lbl) +
+            '<span class="status-pill ' + stClass + '">' + stText + '</span></div>' +
+            '<div style="font-size:0.68rem;color:var(--muted);">' + esc(e.entry_date || '') + (e.note ? ' • ' + esc(e.note) : '') + '</div></div>' +
+            '<strong style="font-size:0.88rem;color:var(--accent2);white-space:nowrap;">' + fmt(e.amount_piasters) + ' ج</strong></div>';
+        }).join('');
+      }
+    } catch (e) {}
+  }
+
+  document.getElementById('codeForm').addEventListener('submit', e => {
+    e.preventDefault();
+    loadByCode(document.getElementById('codeInput').value);
+  });
+
+  document.getElementById('refreshBtn').addEventListener('click', refreshAccount);
+  document.getElementById('logoutBtn').addEventListener('click', () => {
+    currentPerson = null;
+    try { localStorage.removeItem('basma_share_code'); } catch (e) {}
+    document.getElementById('accountView').classList.add('hidden');
+    document.getElementById('loginCard').classList.remove('hidden');
+  });
+
+  const btnPay = document.getElementById('btnTypePay');
+  const btnTake = document.getElementById('btnTypeTake');
+  const payTypeInp = document.getElementById('payType');
+  btnPay.addEventListener('click', () => {
+    payTypeInp.value = 'receive';
+    btnPay.className = 'type-btn active-pay';
+    btnTake.className = 'type-btn';
+  });
+  btnTake.addEventListener('click', () => {
+    payTypeInp.value = 'lend';
+    btnTake.className = 'type-btn active-take';
+    btnPay.className = 'type-btn';
+  });
+
+  document.getElementById('payForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!currentPerson) return;
+    showMsg('payOk', '');
+    showMsg('payErr', '');
+    const amt = Math.round(Number(document.getElementById('payAmount').value || 0) * 100);
+    if (amt <= 0) { showMsg('payErr', 'اكتب مبلغ صحيح أكبر من صفر.'); return; }
+    const payload = {
+      id: 'de_' + Date.now(),
+      person_id: currentPerson.id,
+      type: payTypeInp.value,
+      amount_piasters: amt,
+      note: String(document.getElementById('payNote').value || '').trim(),
+      entry_date: todayISO(),
+      status: 'pending',
+      created_by: 'other'
+    };
+    try {
+      const res = await fetch(SUPA_URL + '/rest/v1/debt_entries', {
+        method: 'POST',
+        headers: headers({ 'Prefer': 'return=minimal' }),
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) {
+        showMsg('payErr', 'تعذر الإرسال (' + res.status + ') — حاول تاني.');
+        return;
+      }
+      document.getElementById('payAmount').value = '';
+      document.getElementById('payNote').value = '';
+      showMsg('payOk', 'تم إرسال الدفعة تلقائياً ✓ وبانتظار موافقة صاحب الحساب.');
+      await refreshAccount();
+    } catch (err) {
+      showMsg('payErr', 'تعذر الاتصال بالإنترنت حالياً.');
+    }
+  });
+
+  // Auto-load from ?code=BM-XXXXXX or last saved code
+  const params = new URLSearchParams(window.location.search);
+  const urlCode = params.get('code');
+  if (urlCode) {
+    document.getElementById('codeInput').value = urlCode;
+    loadByCode(urlCode);
+  } else {
+    try {
+      const saved = localStorage.getItem('basma_share_code');
+      if (saved) {
+        document.getElementById('codeInput').value = saved;
+      }
+    } catch (e) {}
+  }
+})();
+</script>
+</body>
+</html>
