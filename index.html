@@ -280,17 +280,23 @@
     showMsg('loginErr', '');
     if (!clean) return;
     try {
-      const pRes = await fetch(SUPA_URL + '/rest/v1/debt_people?share_code=eq.' + encodeURIComponent(clean) + '&select=*', { headers: headers() });
+      const pRes = await fetch(SUPA_URL + '/rest/v1/rpc/get_shared_ledger', {
+        method: 'POST',
+        headers: headers(),
+        body: JSON.stringify({ p_code: clean })
+      });
       if (!pRes.ok) {
-        showMsg('loginErr', 'خطأ في الاتصال (' + pRes.status + ') — تأكد من إعدادات Supabase وصلاحيات الجداول.');
+        showMsg('loginErr', 'خطأ في الاتصال (' + pRes.status + ') — تأكد من تشغيل كود SQL الجديد في Supabase.');
         return;
       }
-      const rows = await pRes.json();
-      if (!rows || !rows.length) {
+      const data = await pRes.json();
+      if (!data || !data.person) {
         showMsg('loginErr', 'الكود غير موجود — تأكد من كتابته صح (مثال: BM-XXXXXX).');
         return;
       }
-      currentPerson = rows[0];
+      currentPerson = data.person;
+      currentPerson._shareCode = clean;
+      window._lastSharedEntries = Array.isArray(data.entries) ? data.entries : [];
       try { localStorage.setItem('basma_share_code', clean); } catch (e) {}
       document.getElementById('loginCard').classList.add('hidden');
       document.getElementById('accountView').classList.remove('hidden');
@@ -304,8 +310,19 @@
     if (!currentPerson) return;
     document.getElementById('personNameLbl').textContent = 'حساب: ' + currentPerson.name;
     try {
-      const eRes = await fetch(SUPA_URL + '/rest/v1/debt_entries?person_id=eq.' + encodeURIComponent(currentPerson.id) + '&select=*&order=created_at.desc', { headers: headers() });
-      const entries = eRes.ok ? await eRes.json() : [];
+      let entries = window._lastSharedEntries || [];
+      window._lastSharedEntries = null;
+      if (!entries.length && currentPerson._shareCode) {
+        const eRes = await fetch(SUPA_URL + '/rest/v1/rpc/get_shared_ledger', {
+          method: 'POST',
+          headers: headers(),
+          body: JSON.stringify({ p_code: currentPerson._shareCode })
+        });
+        if (eRes.ok) {
+          const d = await eRes.json();
+          entries = (d && Array.isArray(d.entries)) ? d.entries : [];
+        }
+      }
 
       // From the owner's side: lend/pay => +, borrow/receive => -
       // So from the OTHER person's perspective:
@@ -388,19 +405,16 @@
     const amt = Math.round(Number(document.getElementById('payAmount').value || 0) * 100);
     if (amt <= 0) { showMsg('payErr', 'اكتب مبلغ صحيح أكبر من صفر.'); return; }
     const payload = {
-      id: 'de_' + Date.now(),
-      person_id: currentPerson.id,
-      type: payTypeInp.value,
-      amount_piasters: amt,
-      note: String(document.getElementById('payNote').value || '').trim(),
-      entry_date: todayISO(),
-      status: 'pending',
-      created_by: 'other'
+      p_code: currentPerson._shareCode || currentPerson.share_code,
+      p_type: payTypeInp.value,
+      p_amount_piasters: amt,
+      p_note: String(document.getElementById('payNote').value || '').trim(),
+      p_entry_date: todayISO()
     };
     try {
-      const res = await fetch(SUPA_URL + '/rest/v1/debt_entries', {
+      const res = await fetch(SUPA_URL + '/rest/v1/rpc/add_shared_entry', {
         method: 'POST',
-        headers: headers({ 'Prefer': 'return=minimal' }),
+        headers: headers(),
         body: JSON.stringify(payload)
       });
       if (!res.ok) {
